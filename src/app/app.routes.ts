@@ -35,6 +35,12 @@ export const routes: Routes = [
       import('./features/sesiones/reservar-sesion.component').then(m => m.ReservarSesionComponent)
   },
   {
+    path: 'sesiones/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/sesiones/sesion-detalle.component').then(m => m.SesionDetalleComponent)
+  },
+  {
     path: 'sesiones',
     canActivate: [authGuard],
     loadComponent: () =>

@@ -67,7 +67,11 @@ describe('MisSesionesComponent', () => {
         provideHttpClientTesting(),
         {
           provide: AuthService,
-          useValue: { userRole: signal<Rol | null>(rol), hasRole: (roles: Rol[]) => roles.includes(rol) }
+          useValue: {
+            userRole: signal<Rol | null>(rol),
+            currentUser: signal({ id: rol === 'TUTOR' ? 2 : rol === 'ESTUDIANTE' ? 1 : 3 }),
+            hasRole: (roles: Rol[]) => roles.includes(rol)
+          }
         }
       ]
     }).compileComponents();
@@ -151,6 +155,18 @@ describe('MisSesionesComponent', () => {
 
     expect(boton(15, 'cancelar')).toBeNull();
     expect(boton(15, 'iniciar')).not.toBeNull();
+  });
+
+  it('solo los participantes ven el enlace al detalle de la sesión', async () => {
+    await montar('ESTUDIANTE', [sesion(17, 'COMPLETED', -30)]);
+
+    expect(fixture.nativeElement.querySelector('a[href="/sesiones/17"]')).not.toBeNull();
+  });
+
+  it('el coordinador no ve el enlace de recursos si no participa en la sesión', async () => {
+    await montar('COORDINADOR', [sesion(18, 'COMPLETED', -30)]);
+
+    expect(fixture.nativeElement.querySelector('a[href="/sesiones/18"]')).toBeNull();
   });
 
   it('muestra las fechas en hora de Costa Rica', async () => {
