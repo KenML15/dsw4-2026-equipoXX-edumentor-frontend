@@ -44,6 +44,83 @@
     </section>
 
     @if (isParticipant()) {
+      <section class="card" aria-labelledby="tutor-profile-heading">
+        <h2 id="tutor-profile-heading" class="card-title">{{ 'TUTOR_PROFILE.TITLE' | translate }}</h2>
+        @if (isTutorProfileLoading()) {
+          <p class="state-message" role="status">{{ 'COMMON.LOADING' | translate }}</p>
+        }
+        @if (tutorProfileError(); as profileError) {
+          <p class="field-error" role="alert">{{ profileError }}</p>
+        }
+        @if (tutorPerfil(); as perfil) {
+          <p class="tutor-name">{{ perfil.nombreCompleto }}</p>
+          @if (perfil.totalEvaluaciones && perfil.promedioCalificacion !== null) {
+            <div class="tutor-rating">
+              <span class="profile-stars" aria-hidden="true">{{ estrellasDelPerfil(perfil) }}</span>
+              <span [attr.aria-label]="'TUTOR_PROFILE.RATING_ARIA' | translate: {
+                average: perfil.promedioCalificacion.toFixed(1),
+                count: perfil.totalEvaluaciones
+              }">
+                {{ perfil.promedioCalificacion.toFixed(1) }} / 5
+                · {{ 'TUTOR_PROFILE.REVIEW_COUNT' | translate: { count: perfil.totalEvaluaciones } }}
+              </span>
+            </div>
+          } @else {
+            <p class="state-message">{{ 'TUTOR_PROFILE.NO_REVIEWS' | translate }}</p>
+          }
+        }
+      </section>
+
+      @if (puedeEvaluar()) {
+        <section class="card" aria-labelledby="evaluacion-form-heading">
+          <h2 id="evaluacion-form-heading" class="card-title">{{ 'EVALUACION.TITLE' | translate }}</h2>
+          <form [formGroup]="evaluacionForm" (ngSubmit)="enviarEvaluacion()" novalidate>
+            <fieldset
+              class="rating-fieldset"
+              [attr.aria-describedby]="mostrarErrorCalificacion() ? 'evaluacion-calificacion-error' : null"
+            >
+              <legend>{{ 'EVALUACION.RATING_LABEL' | translate }}</legend>
+              <div class="rating-stars">
+                @for (estrella of estrellas; track estrella) {
+                  <label class="rating-option">
+                    <input
+                      type="radio"
+                      formControlName="calificacion"
+                      [value]="estrella"
+                      [attr.aria-label]="'EVALUACION.STAR_ARIA' | translate: { rating: estrella }"
+                    />
+                    <span [class.selected]="estrellaSeleccionada(estrella)" aria-hidden="true">★</span>
+                  </label>
+                }
+              </div>
+            </fieldset>
+            @if (mostrarErrorCalificacion()) {
+              <p id="evaluacion-calificacion-error" class="field-error" role="alert">
+                {{ 'EVALUACION.ERR_RATING_REQUIRED' | translate }}
+              </p>
+            }
+
+            <div class="form-group form-group-full">
+              <label for="evaluacion-comentario">{{ 'EVALUACION.COMMENT_LABEL' | translate }}</label>
+              <textarea
+                id="evaluacion-comentario"
+                formControlName="comentario"
+                maxlength="500"
+                rows="3"
+              ></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" [disabled]="isSubmittingEvaluation()">
+                {{ 'EVALUACION.SUBMIT' | translate }}
+              </button>
+            </div>
+          </form>
+        </section>
+      } @else if (current.estado === 'REVIEWED') {
+        <p class="state-message">{{ 'EVALUACION.ALREADY_REVIEWED' | translate }}</p>
+      }
+
       <section class="card" aria-labelledby="recursos-list-heading">
         <h2 id="recursos-list-heading" class="card-title">{{ 'RECURSOS.LIST_TITLE' | translate }}</h2>
         @if (recursos().length === 0) {

@@ -239,6 +239,23 @@
     "ERR_DESCRIPTION_LENGTH": "La descripción no puede exceder 500 caracteres.",
     "NO_ACCESS": "Solo los participantes de la sesión pueden gestionar sus recursos."
   },
+  "EVALUACION": {
+    "TITLE": "Evaluar tutoría",
+    "RATING_LABEL": "Calificación",
+    "STAR_ARIA": "{{rating}} de 5 estrellas",
+    "COMMENT_LABEL": "Comentario (opcional)",
+    "SUBMIT": "Enviar evaluación",
+    "CREATED_OK": "Evaluación enviada correctamente.",
+    "ALREADY_REVIEWED": "Esta tutoría ya fue evaluada.",
+    "ERR_RATING_REQUIRED": "Selecciona una calificación de 1 a 5 estrellas.",
+    "NO_ACCESS": "Solo el estudiante puede evaluar una tutoría completada."
+  },
+  "TUTOR_PROFILE": {
+    "TITLE": "Perfil del tutor",
+    "NO_REVIEWS": "Este tutor aún no tiene evaluaciones.",
+    "REVIEW_COUNT": "{{count}} evaluaciones",
+    "RATING_ARIA": "Promedio de {{average}} sobre 5 basado en {{count}} evaluaciones"
+  },
   "DAYS": {
     "MONDAY": "Lunes",
     "TUESDAY": "Martes",

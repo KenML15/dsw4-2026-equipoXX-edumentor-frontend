@@ -239,6 +239,23 @@
     "ERR_DESCRIPTION_LENGTH": "The description must be at most 500 characters.",
     "NO_ACCESS": "Only session participants can manage its resources."
   },
+  "EVALUACION": {
+    "TITLE": "Rate tutoring session",
+    "RATING_LABEL": "Rating",
+    "STAR_ARIA": "{{rating}} out of 5 stars",
+    "COMMENT_LABEL": "Comment (optional)",
+    "SUBMIT": "Submit rating",
+    "CREATED_OK": "Rating submitted successfully.",
+    "ALREADY_REVIEWED": "This tutoring session has already been rated.",
+    "ERR_RATING_REQUIRED": "Select a rating from 1 to 5 stars.",
+    "NO_ACCESS": "Only the student can rate a completed tutoring session."
+  },
+  "TUTOR_PROFILE": {
+    "TITLE": "Tutor profile",
+    "NO_REVIEWS": "This tutor has no ratings yet.",
+    "REVIEW_COUNT": "{{count}} ratings",
+    "RATING_ARIA": "Average rating {{average}} out of 5 based on {{count}} ratings"
+  },
   "DAYS": {
     "MONDAY": "Monday",
     "TUESDAY": "Tuesday",

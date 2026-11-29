@@ -40,12 +40,22 @@ const RECURSOS = [{
   fechaCreacion: '2026-11-28T09:00:00'
 }];
 
+const PERFIL_TUTOR = {
+  id: 2,
+  nombreCompleto: 'Luis Tutor',
+  promedioCalificacion: 4.5,
+  totalEvaluaciones: 2
+};
+
+const usuarioActual = signal({ id: 1 });
+
 describe('SesionDetalleComponent', () => {
   let fixture: ComponentFixture<SesionDetalleComponent>;
   let component: SesionDetalleComponent;
   let http: HttpTestingController;
 
   beforeEach(async () => {
+    usuarioActual.set({ id: 1 });
     await TestBed.configureTestingModule({
       imports: [SesionDetalleComponent],
       providers: [
@@ -58,7 +68,7 @@ describe('SesionDetalleComponent', () => {
         },
         {
           provide: AuthService,
-          useValue: { currentUser: signal({ id: 1 }) }
+          useValue: { currentUser: usuarioActual }
         }
       ]
     }).compileComponents();
@@ -70,6 +80,7 @@ describe('SesionDetalleComponent', () => {
 
     http.expectOne('http://localhost:8080/api/sesiones/1').flush(SESION);
     http.expectOne('http://localhost:8080/api/sesiones/1/recursos').flush(RECURSOS);
+    http.expectOne('http://localhost:8080/api/tutores/2').flush(PERFIL_TUTOR);
     fixture.detectChanges();
   });
 
@@ -80,6 +91,70 @@ describe('SesionDetalleComponent', () => {
     expect(fixture.nativeElement.querySelector('.resource-item h3')?.textContent).toContain('Guía de estudio');
     expect(fixture.nativeElement.querySelector('.resource-item a')?.getAttribute('href'))
       .toBe('https://example.com/guia');
+  });
+
+  it('muestra el promedio y el total de evaluaciones del tutor', () => {
+    expect(fixture.nativeElement.textContent).toContain('Luis Tutor');
+    expect(fixture.nativeElement.textContent).toContain('4.5 / 5');
+    expect(fixture.nativeElement.textContent).toContain('2 evaluaciones');
+  });
+
+  it('expone cinco estrellas con nombre accesible y controles de radio', () => {
+    const radios = Array.from(fixture.nativeElement.querySelectorAll('.rating-stars input[type="radio"]')) as HTMLInputElement[];
+
+    expect(radios).toHaveLength(5);
+    expect(radios.map(radio => radio.getAttribute('aria-label'))).toEqual([
+      '1 de 5 estrellas',
+      '2 de 5 estrellas',
+      '3 de 5 estrellas',
+      '4 de 5 estrellas',
+      '5 de 5 estrellas'
+    ]);
+  });
+
+  it('envía la evaluación, actualiza el estado y refresca el promedio del tutor', () => {
+    component.evaluacionForm.setValue({ calificacion: 5, comentario: 'Muy útil' });
+
+    component.enviarEvaluacion();
+    const request = http.expectOne('http://localhost:8080/api/sesiones/1/evaluacion');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ calificacion: 5, comentario: 'Muy útil' });
+    request.flush({
+      id: 20,
+      sesionId: 1,
+      calificacion: 5,
+      comentario: 'Muy útil',
+      fechaCreacion: '2026-11-28T10:00:00'
+    });
+
+    const profileRequest = http.expectOne('http://localhost:8080/api/tutores/2');
+    profileRequest.flush({ ...PERFIL_TUTOR, promedioCalificacion: 4.7, totalEvaluaciones: 3 });
+    fixture.detectChanges();
+
+    expect(component.sesion()?.estado).toBe('REVIEWED');
+    expect(component.tutorPerfil()?.totalEvaluaciones).toBe(3);
+    expect(fixture.nativeElement.textContent).toContain('Evaluación enviada correctamente.');
+    expect(fixture.nativeElement.querySelector('#evaluacion-form-heading')).toBeNull();
+  });
+
+  it('requiere seleccionar una estrella antes de enviar', () => {
+    component.evaluacionForm.controls.comentario.setValue('Comentario sin calificación');
+
+    component.enviarEvaluacion();
+    fixture.detectChanges();
+
+    expect(component.evaluacionForm.controls.calificacion.invalid).toBe(true);
+    expect(fixture.nativeElement.querySelector('#evaluacion-calificacion-error')?.textContent)
+      .toContain('Selecciona una calificación');
+    http.expectNone('http://localhost:8080/api/sesiones/1/evaluacion');
+  });
+
+  it('no permite que el tutor envíe una evaluación', () => {
+    usuarioActual.set({ id: 2 });
+    fixture.detectChanges();
+
+    expect(component.puedeEvaluar()).toBe(false);
+    expect(fixture.nativeElement.querySelector('#evaluacion-form-heading')).toBeNull();
   });
 
   it('envía el formulario y agrega el recurso a la lista', () => {

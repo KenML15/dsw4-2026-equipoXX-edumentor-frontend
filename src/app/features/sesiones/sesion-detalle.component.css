@@ -26,6 +26,69 @@
   font-weight: 500;
 }
 
+.tutor-name {
+  margin: 0;
+  font-weight: 600;
+}
+
+.tutor-rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.profile-stars {
+  color: #a16207;
+  letter-spacing: 0.1em;
+}
+
+.rating-fieldset {
+  margin: 0 0 0.85rem;
+  padding: 0;
+  border: 0;
+}
+
+.rating-fieldset legend {
+  margin-bottom: 0.35rem;
+  color: #1e293b;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.rating-stars {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.rating-option {
+  position: relative;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.rating-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.rating-option .selected {
+  color: #a16207;
+}
+
+.rating-option input:focus-visible + span {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 .resource-list {
   display: grid;
   gap: 0.75rem;
