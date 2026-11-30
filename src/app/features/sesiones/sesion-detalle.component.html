@@ -1,0 +1,213 @@
+<section class="page-section" aria-labelledby="sesion-detalle-heading">
+  <header class="page-header">
+    <div>
+      <a routerLink="/sesiones" class="back-link">{{ 'RECURSOS.BACK_TO_SESSIONS' | translate }}</a>
+      @if (sesion(); as current) {
+        <h1 id="sesion-detalle-heading" class="page-title">
+          {{ current.materiaCodigo }} — {{ current.materiaNombre }}
+        </h1>
+      } @else {
+        <h1 id="sesion-detalle-heading" class="page-title">{{ 'RECURSOS.DETAIL_TITLE' | translate }}</h1>
+      }
+    </div>
+  </header>
+
+  @if (isLoading()) {
+    <p class="state-message" role="status">{{ 'COMMON.LOADING' | translate }}</p>
+  }
+
+  @if (errorMessage(); as error) {
+    <div class="alert alert-error" role="alert">{{ error }}</div>
+  }
+
+  @if (successMessage(); as success) {
+    <div class="alert alert-success" role="status" aria-live="polite">{{ success }}</div>
+  }
+
+  @if (sesion(); as current) {
+    <section class="card" aria-labelledby="sesion-info-heading">
+      <h2 id="sesion-info-heading" class="card-title">{{ 'RECURSOS.SESSION_INFO' | translate }}</h2>
+      <dl class="session-data">
+        <div>
+          <dt>{{ 'RECURSOS.COUNTERPART' | translate }}</dt>
+          <dd>{{ nombreContraparte(current) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'RECURSOS.SESSION_DATE' | translate }}</dt>
+          <dd>{{ formatearFecha(current.fechaHora) }} – {{ formatearFecha(current.fechaHoraFin) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'RECURSOS.SESSION_STATUS' | translate }}</dt>
+          <dd>{{ 'SESIONES.ESTADO_' + current.estado | translate }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    @if (isParticipant()) {
+      <section class="card" aria-labelledby="tutor-profile-heading">
+        <h2 id="tutor-profile-heading" class="card-title">{{ 'TUTOR_PROFILE.TITLE' | translate }}</h2>
+        @if (isTutorProfileLoading()) {
+          <p class="state-message" role="status">{{ 'COMMON.LOADING' | translate }}</p>
+        }
+        @if (tutorProfileError(); as profileError) {
+          <p class="field-error" role="alert">{{ profileError }}</p>
+        }
+        @if (tutorPerfil(); as perfil) {
+          <p class="tutor-name">{{ perfil.nombreCompleto }}</p>
+          @if (perfil.totalEvaluaciones && perfil.promedioCalificacion !== null) {
+            <div class="tutor-rating">
+              <span class="profile-stars" aria-hidden="true">{{ estrellasDelPerfil(perfil) }}</span>
+              <span [attr.aria-label]="'TUTOR_PROFILE.RATING_ARIA' | translate: {
+                average: perfil.promedioCalificacion.toFixed(1),
+                count: perfil.totalEvaluaciones
+              }">
+                {{ perfil.promedioCalificacion.toFixed(1) }} / 5
+                · {{ 'TUTOR_PROFILE.REVIEW_COUNT' | translate: { count: perfil.totalEvaluaciones } }}
+              </span>
+            </div>
+          } @else {
+            <p class="state-message">{{ 'TUTOR_PROFILE.NO_REVIEWS' | translate }}</p>
+          }
+        }
+      </section>
+
+      @if (puedeEvaluar()) {
+        <section class="card" aria-labelledby="evaluacion-form-heading">
+          <h2 id="evaluacion-form-heading" class="card-title">{{ 'EVALUACION.TITLE' | translate }}</h2>
+          <form [formGroup]="evaluacionForm" (ngSubmit)="enviarEvaluacion()" novalidate>
+            <fieldset
+              class="rating-fieldset"
+              [attr.aria-describedby]="mostrarErrorCalificacion() ? 'evaluacion-calificacion-error' : null"
+            >
+              <legend>{{ 'EVALUACION.RATING_LABEL' | translate }}</legend>
+              <div class="rating-stars">
+                @for (estrella of estrellas; track estrella) {
+                  <label class="rating-option">
+                    <input
+                      type="radio"
+                      formControlName="calificacion"
+                      [value]="estrella"
+                      [attr.aria-label]="'EVALUACION.STAR_ARIA' | translate: { rating: estrella }"
+                    />
+                    <span [class.selected]="estrellaSeleccionada(estrella)" aria-hidden="true">★</span>
+                  </label>
+                }
+              </div>
+            </fieldset>
+            @if (mostrarErrorCalificacion()) {
+              <p id="evaluacion-calificacion-error" class="field-error" role="alert">
+                {{ 'EVALUACION.ERR_RATING_REQUIRED' | translate }}
+              </p>
+            }
+
+            <div class="form-group form-group-full">
+              <label for="evaluacion-comentario">{{ 'EVALUACION.COMMENT_LABEL' | translate }}</label>
+              <textarea
+                id="evaluacion-comentario"
+                formControlName="comentario"
+                maxlength="500"
+                rows="3"
+              ></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" [disabled]="isSubmittingEvaluation()">
+                {{ 'EVALUACION.SUBMIT' | translate }}
+              </button>
+            </div>
+          </form>
+        </section>
+      } @else if (current.estado === 'REVIEWED') {
+        <p class="state-message">{{ 'EVALUACION.ALREADY_REVIEWED' | translate }}</p>
+      }
+
+      <section class="card" aria-labelledby="recursos-list-heading">
+        <h2 id="recursos-list-heading" class="card-title">{{ 'RECURSOS.LIST_TITLE' | translate }}</h2>
+        @if (recursos().length === 0) {
+          <p class="state-message">{{ 'RECURSOS.EMPTY' | translate }}</p>
+        } @else {
+          <ul class="resource-list">
+            @for (recurso of recursos(); track recurso.id) {
+              <li class="resource-item">
+                <h3><a [href]="recurso.url" target="_blank" rel="noopener noreferrer">{{ recurso.titulo }}</a></h3>
+                @if (recurso.descripcion) {
+                  <p>{{ recurso.descripcion }}</p>
+                }
+                <p class="resource-meta">
+                  {{ 'RECURSOS.ADDED_BY' | translate: { author: recurso.autorNombre } }}
+                  · {{ formatearFecha(recurso.fechaCreacion) }}
+                </p>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="card" aria-labelledby="recurso-form-heading">
+        <h2 id="recurso-form-heading" class="card-title">{{ 'RECURSOS.FORM_TITLE' | translate }}</h2>
+        <form [formGroup]="recursoForm" (ngSubmit)="agregarRecurso()" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="recurso-titulo">{{ 'RECURSOS.FIELD_TITLE' | translate }}</label>
+              <input
+                id="recurso-titulo"
+                type="text"
+                formControlName="titulo"
+                maxlength="150"
+                required
+                [attr.aria-invalid]="mostrarError('titulo') ? 'true' : null"
+                [attr.aria-describedby]="mostrarError('titulo') ? 'recurso-titulo-error' : null"
+              />
+              @if (mostrarError('titulo')) {
+                <p id="recurso-titulo-error" class="field-error" role="alert">
+                  {{ 'RECURSOS.ERR_TITLE_REQUIRED' | translate }}
+                </p>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="recurso-url">{{ 'RECURSOS.FIELD_URL' | translate }}</label>
+              <input
+                id="recurso-url"
+                type="url"
+                formControlName="url"
+                maxlength="500"
+                required
+                [attr.aria-invalid]="mostrarError('url') ? 'true' : null"
+                [attr.aria-describedby]="mostrarError('url') ? 'recurso-url-error' : null"
+              />
+              @if (mostrarError('url')) {
+                <p id="recurso-url-error" class="field-error" role="alert">
+                  {{ errorUrlKey() | translate }}
+                </p>
+              }
+            </div>
+
+            <div class="form-group form-group-full">
+              <label for="recurso-descripcion">{{ 'RECURSOS.FIELD_DESCRIPTION' | translate }}</label>
+              <textarea
+                id="recurso-descripcion"
+                formControlName="descripcion"
+                maxlength="500"
+                rows="3"
+                [attr.aria-invalid]="mostrarError('descripcion') ? 'true' : null"
+                [attr.aria-describedby]="mostrarError('descripcion') ? 'recurso-descripcion-error' : null"
+              ></textarea>
+              @if (mostrarError('descripcion')) {
+                <p id="recurso-descripcion-error" class="field-error" role="alert">
+                  {{ 'RECURSOS.ERR_DESCRIPTION_LENGTH' | translate }}
+                </p>
+              }
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="isSubmitting()">
+              {{ 'RECURSOS.SUBMIT' | translate }}
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+  }
+</section>

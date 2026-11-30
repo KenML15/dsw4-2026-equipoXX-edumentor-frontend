@@ -194,6 +194,11 @@ export class MisSesionesComponent implements OnInit {
     return this.esEstudiante() ? sesion.tutorNombre : sesion.estudianteNombre;
   }
 
+  puedeAbrirDetalle(sesion: Sesion): boolean {
+    const usuarioId = this.authService.currentUser()?.id;
+    return usuarioId !== undefined && (usuarioId === sesion.estudianteId || usuarioId === sesion.tutorId);
+  }
+
   etiquetaAccion(sesion: Sesion, accion: AccionSesion): string {
     return this.i18n.translate(`SESIONES.ACTION_ARIA_${accion.toUpperCase()}`, {
       materia: sesion.materiaCodigo,

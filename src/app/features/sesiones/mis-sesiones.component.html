@@ -88,6 +88,18 @@
                 }
               </dl>
 
+              @if (puedeAbrirDetalle(sesion)) {
+                <div class="sesion-acciones">
+                  <a
+                    class="btn btn-secondary btn-sm"
+                    [routerLink]="['/sesiones', sesion.id]"
+                    [attr.aria-label]="'SESIONES.DETAIL_ARIA' | translate: { materia: sesion.materiaCodigo }"
+                  >
+                    {{ 'SESIONES.DETAIL_BUTTON' | translate }}
+                  </a>
+                </div>
+              }
+
               @let acciones = accionesDisponibles(sesion);
               @if (acciones.length > 0) {
                 <div class="sesion-acciones" role="group" [attr.aria-label]="'SESIONES.ACTIONS_GROUP' | translate">
