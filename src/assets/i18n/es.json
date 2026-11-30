@@ -278,6 +278,7 @@
     "FECHA_PASADA": "La sesión debe programarse en una fecha y hora futuras.",
     "DURACION_INVALIDA": "La duración debe ser múltiplo de {{paso}} minutos.",
     "TUTOR_SIN_DISPONIBILIDAD": "El tutor no tiene un bloque de disponibilidad activo que cubra toda la sesión.",
+    "DISPONIBILIDAD_TRASLAPE": "El bloque de disponibilidad se traslapa con otro bloque activo del mismo tutor para el día {{dia}}.",
     "TRASLAPE_TUTOR": "El tutor ya tiene una sesión confirmada que se traslapa con ese horario.",
     "TRASLAPE_ESTUDIANTE": "Ya tienes una sesión confirmada que se traslapa con ese horario.",
     "TRANSICION_INVALIDA": "No se puede {{accion}} una sesión en estado «{{estado}}».",

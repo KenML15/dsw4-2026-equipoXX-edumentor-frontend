@@ -48,6 +48,8 @@ function formatearParametros(
       resultado[clave] = i18n.translate(`SESIONES.ESTADO_${valor}`);
     } else if (clave === 'accion' && typeof valor === 'string') {
       resultado[clave] = i18n.translate(`ERRORES.ACCION_${valor.toUpperCase()}`);
+    } else if (clave === 'dia' && typeof valor === 'string') {
+      resultado[clave] = i18n.translate(`DAYS.${valor}`);
     } else {
       resultado[clave] = valor;
     }

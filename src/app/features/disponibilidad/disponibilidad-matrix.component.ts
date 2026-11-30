@@ -13,6 +13,7 @@ import { TutorResumen } from '../../core/models/sesion.models';
 import { DisponibilidadService } from '../../core/services/disponibilidad.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { SesionService } from '../../core/services/sesion.service';
+import { mensajeDeError } from '../../core/utils/mensaje-error.util';
 
 @Component({
   selector: 'app-disponibilidad-matrix',
@@ -78,7 +79,7 @@ export class DisponibilidadMatrixComponent implements OnInit {
       },
       error: err => {
         this.isLoading.set(false);
-        this.errorMessage.set(err.error?.detail || this.i18n.translate('COMMON.ERROR_GENERIC'));
+        this.errorMessage.set(mensajeDeError(err, this.i18n));
       }
     });
   }
@@ -105,7 +106,7 @@ export class DisponibilidadMatrixComponent implements OnInit {
       error: err => {
         this.isLoading.set(false);
         this.bloques.set([]);
-        this.errorMessage.set(err.error?.detail || this.i18n.translate('COMMON.ERROR_GENERIC'));
+        this.errorMessage.set(mensajeDeError(err, this.i18n));
       }
     });
   }
@@ -169,7 +170,7 @@ export class DisponibilidadMatrixComponent implements OnInit {
       },
       error: err => {
         this.isSaving.set(false);
-        this.errorMessage.set(err.error?.detail || this.i18n.translate('COMMON.ERROR_GENERIC'));
+        this.errorMessage.set(mensajeDeError(err, this.i18n));
       }
     });
   }
@@ -187,7 +188,7 @@ export class DisponibilidadMatrixComponent implements OnInit {
       },
       error: err => {
         this.isSaving.set(false);
-        this.errorMessage.set(err.error?.detail || this.i18n.translate('COMMON.ERROR_GENERIC'));
+        this.errorMessage.set(mensajeDeError(err, this.i18n));
       }
     });
   }
@@ -258,7 +259,7 @@ export class DisponibilidadMatrixComponent implements OnInit {
       },
       error: err => {
         this.isSaving.set(false);
-        this.errorMessage.set(err.error?.detail || this.i18n.translate('COMMON.ERROR_GENERIC'));
+        this.errorMessage.set(mensajeDeError(err, this.i18n));
       }
     });
   }
