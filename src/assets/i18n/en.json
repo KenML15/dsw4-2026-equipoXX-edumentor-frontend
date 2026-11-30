@@ -278,6 +278,7 @@
     "FECHA_PASADA": "The session must be scheduled for a future date and time.",
     "DURACION_INVALIDA": "The duration must be a multiple of {{paso}} minutes.",
     "TUTOR_SIN_DISPONIBILIDAD": "The tutor has no active availability block covering the whole session.",
+    "DISPONIBILIDAD_TRASLAPE": "The availability block overlaps with another active block for the same tutor on {{dia}}.",
     "TRASLAPE_TUTOR": "The tutor already has a confirmed session overlapping that time.",
     "TRASLAPE_ESTUDIANTE": "You already have a confirmed session overlapping that time.",
     "TRANSICION_INVALIDA": "You cannot {{accion}} a session in status “{{estado}}”.",
