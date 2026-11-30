@@ -42,6 +42,16 @@
               {{ 'NAV.MATERIAS' | translate }}
             </a>
           </li>
+          <li>
+            <a
+              routerLink="/sesiones"
+              routerLinkActive="active"
+              class="nav-link"
+              (click)="closeMobileMenu()"
+            >
+              {{ 'NAV.SESIONES' | translate }}
+            </a>
+          </li>
           @if (canManageAvailability()) {
             <li>
               <a

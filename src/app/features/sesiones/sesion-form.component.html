@@ -1,0 +1,92 @@
+<section class="page-section" aria-labelledby="sesion-form-heading">
+  <header class="page-header">
+    <div>
+      <h1 id="sesion-form-heading" class="page-title">{{ 'SESIONES.FORM_TITLE' | translate }}</h1>
+      <p class="page-subtitle">{{ 'SESIONES.FORM_SUBTITLE' | translate }}</p>
+    </div>
+    <a routerLink="/sesiones" class="btn btn-secondary">{{ 'COMMON.CANCEL' | translate }}</a>
+  </header>
+
+  @if (errorMessage(); as error) {
+    <div class="alert alert-error" role="alert">{{ error }}</div>
+  }
+
+  <div class="card">
+    @if (isLoading()) {
+      <p class="state-message" role="status">{{ 'COMMON.LOADING' | translate }}</p>
+    }
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="ses-tutor">{{ 'SESIONES.FIELD_TUTOR' | translate }}</label>
+          <select id="ses-tutor" formControlName="tutorId"
+                  [attr.aria-invalid]="isInvalid('tutorId')" aria-describedby="ses-tutor-err">
+            <option [ngValue]="null">{{ 'SESIONES.SELECT_PLACEHOLDER' | translate }}</option>
+            @for (t of tutores(); track t.id) {
+              <option [ngValue]="t.id">
+                {{ t.nombreCompleto }} — {{ 'SESIONES.RATING_LABEL' | translate: { avg: t.promedioCalificacion.toFixed(1), n: t.totalEvaluaciones } }}
+              </option>
+            }
+          </select>
+          @if (isInvalid('tutorId')) {
+            <span id="ses-tutor-err" class="field-error" role="alert">{{ 'SESIONES.ERR_REQUIRED' | translate }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="ses-materia">{{ 'SESIONES.FIELD_SUBJECT' | translate }}</label>
+          <select id="ses-materia" formControlName="materiaId"
+                  [attr.aria-invalid]="isInvalid('materiaId')" aria-describedby="ses-materia-err">
+            <option [ngValue]="null">{{ 'SESIONES.SELECT_PLACEHOLDER' | translate }}</option>
+            @for (m of materias(); track m.id) {
+              <option [ngValue]="m.id">{{ m.codigo }} — {{ m.nombre }}</option>
+            }
+          </select>
+          @if (isInvalid('materiaId')) {
+            <span id="ses-materia-err" class="field-error" role="alert">{{ 'SESIONES.ERR_REQUIRED' | translate }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="ses-fecha">{{ 'SESIONES.FIELD_DATETIME' | translate }}</label>
+          <input id="ses-fecha" type="datetime-local" formControlName="fechaHora"
+                 [attr.aria-invalid]="isInvalid('fechaHora')" aria-describedby="ses-fecha-err" />
+          @if (isInvalid('fechaHora')) {
+            <span id="ses-fecha-err" class="field-error" role="alert">
+              {{ (form.controls.fechaHora.errors?.['pasada'] ? 'SESIONES.ERR_FUTURE' : 'SESIONES.ERR_REQUIRED') | translate }}
+            </span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="ses-duracion">{{ 'SESIONES.FIELD_DURATION' | translate }}</label>
+          <input id="ses-duracion" type="number" min="30" max="240" step="15" formControlName="duracionMinutos"
+                 [attr.aria-invalid]="isInvalid('duracionMinutos')" aria-describedby="ses-duracion-err" />
+          @if (isInvalid('duracionMinutos')) {
+            <span id="ses-duracion-err" class="field-error" role="alert">{{ 'SESIONES.ERR_DURATION' | translate }}</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="ses-modalidad">{{ 'SESIONES.FIELD_MODE' | translate }}</label>
+          <select id="ses-modalidad" formControlName="modalidad">
+            <option value="VIRTUAL">{{ 'SESIONES.MOD_VIRTUAL' | translate }}</option>
+            <option value="PRESENCIAL">{{ 'SESIONES.MOD_PRESENCIAL' | translate }}</option>
+          </select>
+        </div>
+
+        <div class="form-group form-group-full">
+          <label for="ses-lugar">{{ 'SESIONES.FIELD_LOCATION' | translate }}</label>
+          <input id="ses-lugar" type="text" formControlName="enlaceOUbicacion" aria-describedby="ses-lugar-hint" />
+          <span id="ses-lugar-hint" class="hint">{{ 'SESIONES.FIELD_LOCATION_HINT' | translate }}</span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="isSubmitting()">
+          {{ 'SESIONES.SUBMIT' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</section>

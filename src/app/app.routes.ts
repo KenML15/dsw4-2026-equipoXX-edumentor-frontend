@@ -28,6 +28,19 @@ export const routes: Routes = [
       )
   },
   {
+    path: 'sesiones',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/sesiones/sesiones-list.component').then(m => m.SesionesListComponent)
+  },
+  {
+    path: 'sesiones/nueva',
+    canActivate: [roleGuard],
+    data: { roles: ['ESTUDIANTE'] },
+    loadComponent: () =>
+      import('./features/sesiones/sesion-form.component').then(m => m.SesionFormComponent)
+  },
+  {
     path: '',
     redirectTo: 'materias',
     pathMatch: 'full'

@@ -1,0 +1,167 @@
+<section class="page-section" aria-labelledby="sesiones-heading">
+  <header class="page-header">
+    <div>
+      <h1 id="sesiones-heading" class="page-title">{{ 'SESIONES.TITLE' | translate }}</h1>
+      <p class="page-subtitle">{{ 'SESIONES.SUBTITLE' | translate }}</p>
+    </div>
+    @if (isStudent()) {
+      <a routerLink="/sesiones/nueva" class="btn btn-primary">+ {{ 'SESIONES.NEW_BUTTON' | translate }}</a>
+    }
+  </header>
+
+  @if (errorMessage(); as error) {
+    <div class="alert alert-error" role="alert">{{ error }}</div>
+  }
+  @if (successMessage(); as success) {
+    <div class="alert alert-success" role="status" aria-live="polite">{{ success }}</div>
+  }
+
+  @if (selected(); as s) {
+    <section class="card" aria-labelledby="detalle-heading">
+      <div class="card-header">
+        <h2 id="detalle-heading" class="card-title">
+          {{ 'SESIONES.DETAIL_TITLE' | translate }}: {{ s.materiaCodigo }} — {{ s.materiaNombre }}
+        </h2>
+        <button type="button" class="btn btn-ghost" (click)="closeDetail()" [attr.aria-label]="'COMMON.CLOSE' | translate">✕</button>
+      </div>
+
+      <h3>{{ 'SESIONES.RESOURCES_TITLE' | translate }}</h3>
+      @if (recursos().length === 0) {
+        <p class="state-message">{{ 'SESIONES.NO_RESOURCES' | translate }}</p>
+      } @else {
+        <ul class="resource-list">
+          @for (r of recursos(); track r.id) {
+            <li>
+              <a [href]="r.url" target="_blank" rel="noopener noreferrer">{{ r.titulo }}</a>
+              @if (r.descripcion) { <div>{{ r.descripcion }}</div> }
+              <div class="resource-meta">{{ r.autorNombre }} · {{ r.fechaCreacion | date: 'dd/MM/yyyy HH:mm' }}</div>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (s.estado !== 'REJECTED' && s.estado !== 'CANCELLED') {
+        <form [formGroup]="recursoForm" (ngSubmit)="onAddRecurso()" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="rec-titulo">{{ 'SESIONES.RES_TITLE' | translate }}</label>
+              <input id="rec-titulo" type="text" formControlName="titulo"
+                     [attr.aria-invalid]="isInvalid('recurso', 'titulo')" aria-describedby="rec-titulo-err" />
+              @if (isInvalid('recurso', 'titulo')) {
+                <span id="rec-titulo-err" class="field-error" role="alert">{{ 'SESIONES.ERR_REQUIRED' | translate }}</span>
+              }
+            </div>
+            <div class="form-group">
+              <label for="rec-url">{{ 'SESIONES.RES_URL' | translate }}</label>
+              <input id="rec-url" type="url" formControlName="url" placeholder="https://"
+                     [attr.aria-invalid]="isInvalid('recurso', 'url')" aria-describedby="rec-url-err" />
+              @if (isInvalid('recurso', 'url')) {
+                <span id="rec-url-err" class="field-error" role="alert">{{ 'SESIONES.ERR_URL' | translate }}</span>
+              }
+            </div>
+            <div class="form-group form-group-full">
+              <label for="rec-desc">{{ 'SESIONES.RES_DESC' | translate }}</label>
+              <textarea id="rec-desc" rows="2" formControlName="descripcion"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-secondary">{{ 'SESIONES.RES_ADD' | translate }}</button>
+          </div>
+        </form>
+      }
+
+      @if (canEvaluate(s)) {
+        <hr />
+        <h3>{{ 'SESIONES.EVAL_TITLE' | translate }}</h3>
+        <form [formGroup]="evalForm" (ngSubmit)="onEvaluate()" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="eval-rating">{{ 'SESIONES.EVAL_RATING' | translate }}</label>
+              <select id="eval-rating" formControlName="calificacion">
+                @for (n of [5, 4, 3, 2, 1]; track n) {
+                  <option [ngValue]="n">{{ n }} ★</option>
+                }
+              </select>
+            </div>
+            <div class="form-group form-group-full">
+              <label for="eval-comment">{{ 'SESIONES.EVAL_COMMENT' | translate }}</label>
+              <textarea id="eval-comment" rows="3" formControlName="comentario"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">{{ 'SESIONES.EVAL_SUBMIT' | translate }}</button>
+          </div>
+        </form>
+      }
+    </section>
+  }
+
+  <div class="card">
+    @if (isLoading()) {
+      <p class="state-message" role="status">{{ 'COMMON.LOADING' | translate }}</p>
+    } @else if (sesiones().length === 0) {
+      <p class="state-message">{{ 'SESIONES.EMPTY' | translate }}</p>
+    } @else {
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'SESIONES.COL_SUBJECT' | translate }}</th>
+              <th scope="col">{{ (isStudent() ? 'SESIONES.COL_TUTOR' : 'SESIONES.COL_STUDENT') | translate }}</th>
+              <th scope="col">{{ 'SESIONES.COL_DATE' | translate }}</th>
+              <th scope="col">{{ 'SESIONES.COL_MODE' | translate }}</th>
+              <th scope="col">{{ 'SESIONES.COL_STATE' | translate }}</th>
+              <th scope="col">{{ 'SESIONES.COL_ACTIONS' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of sesiones(); track s.id) {
+              <tr>
+                <td>{{ s.materiaCodigo }} — {{ s.materiaNombre }}</td>
+                <td>{{ isStudent() ? s.tutorNombre : s.estudianteNombre }}</td>
+                <td>{{ s.fechaHora | date: 'dd/MM/yyyy HH:mm' }} ({{ s.duracionMinutos }} min)</td>
+                <td>{{ 'SESIONES.MOD_' + s.modalidad | translate }}</td>
+                <td>
+                  <span class="estado-badge" [class]="'estado-badge estado-' + s.estado">
+                    {{ 'SESIONES.ESTADO_' + s.estado | translate }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  @if (canAccept(s)) {
+                    <button type="button" class="btn btn-sm btn-primary" [disabled]="busyId() === s.id" (click)="onAccept(s)">
+                      {{ 'SESIONES.ACCEPT' | translate }}
+                    </button>
+                  }
+                  @if (canReject(s)) {
+                    <button type="button" class="btn btn-sm btn-danger" [disabled]="busyId() === s.id" (click)="onReject(s)">
+                      {{ 'SESIONES.REJECT' | translate }}
+                    </button>
+                  }
+                  @if (canStart(s)) {
+                    <button type="button" class="btn btn-sm btn-primary" [disabled]="busyId() === s.id" (click)="onStart(s)">
+                      {{ 'SESIONES.START' | translate }}
+                    </button>
+                  }
+                  @if (canFinish(s)) {
+                    <button type="button" class="btn btn-sm btn-primary" [disabled]="busyId() === s.id" (click)="onFinish(s)">
+                      {{ 'SESIONES.FINISH' | translate }}
+                    </button>
+                  }
+                  @if (canCancel(s)) {
+                    <button type="button" class="btn btn-sm btn-danger" [disabled]="busyId() === s.id" (click)="onCancel(s)">
+                      {{ 'SESIONES.CANCEL_SESSION' | translate }}
+                    </button>
+                  }
+                  <button type="button" class="btn btn-sm btn-secondary" (click)="openDetail(s)"
+                          [attr.aria-label]="('SESIONES.DETAILS' | translate) + ' ' + s.materiaNombre">
+                    {{ (canEvaluate(s) ? 'SESIONES.EVALUATE' : 'SESIONES.DETAILS') | translate }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>
